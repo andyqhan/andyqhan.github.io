@@ -1,0 +1,77 @@
+# Life Calendar data.
+# Dates are quoted strings (YYYY-MM-DD) so YAML doesn't parse them into
+# Python date objects that json.dump can't serialize.
+
+# Month-granular on purpose. This file is built verbatim into a public
+# data.json, so anything here is fetchable. The grid anchors to the 1st of
+# this month and every derived quantity the page renders — tooltip date
+# ranges, weeks-lived, the current-week fill fraction — follows from that
+# anchor, so the month is the finest granularity that ever ships.
+# Don't reintroduce a day here.
+me:
+  birth_month: "2001-08"
+  name: "Andy"
+
+# Personal life eras — render as faint background bands behind the year span.
+# `color` references a CSS variable from tokens.css (yellow/orange/green/cyan/red/purple).
+#
+# Snapped to the 1st, like the anchor above. Not because an era boundary is
+# itself sensitive, but because a day-accurate boundary sitting next to the
+# month-accurate ones would advertise which is which — and "childhood" starts
+# at birth. Uniform granularity means none of these dates says anything about
+# the others. A band being off by a couple of weeks is ~2 cells on a 52-wide
+# row, i.e. invisible.
+eras:
+  - { label: "childhood 🍥",     start: "2001-08-01", end: "2014-08-01", color: yellow }
+  - { label: "high school at Sycamore 🍁",   start: "2014-08-01", end: "2019-08-01", color: orange }
+  - { label: "college at Pomona 🐔",       start: "2019-08-01", end: "2024-01-01", color: green  }
+  - { label: "working at SIG 📈",       start: "2024-02-01", end: "2025-08-01", color: purple  }
+  - { label: "PhD at NYU 🐯",     start: "2025-09-01", end: "2029-05-01", color: cyan   }
+
+# Average life expectancy marker (thin dotted horizontal line at this age in
+# years). Set to null to hide.
+life_expectancy_years: 79
+
+# When the AI milestone estimates were last hand-checked against
+# https://www.aifuturesmodel.com/. Update with the dates below.
+ai_futures_last_updated: "2026-05-01"
+
+# Annotations attach to a specific week in the calendar. Two flavors:
+#   - age_years: lands on a row by age (used for "what others did at age X").
+#   - date:      absolute calendar date (used for events in the visitor's own
+#                lifetime: ChatGPT release, AI milestones, personal events).
+# `cat` color-codes the card and the cell ring:
+#   literature → purple, music → orange, science → cyan,
+#   philosophy → yellow, ai → red, personal → green.
+annotations:
+  # ── literature (purple) ────────────────────────────────────────────────
+  - { age_years: 22, title: "Eliot writes Prufrock",          sub: "T.S. Eliot, 1910–11",        cat: literature }
+  - { age_years: 25, title: "Keats dies of tuberculosis",     sub: "1821, Rome",                  cat: literature }
+  - { age_years: 36, title: "Shakespeare writes Hamlet",      sub: "c. 1600",                     cat: literature }
+  - { age_years: 40, title: "Joyce publishes Ulysses",        sub: "1922, Paris",                 cat: literature }
+  - { age_years: 30, title: "Plath publishes The Bell Jar",   sub: "1963",                        cat: literature }
+  - { age_years: 45, title: "Dostoyevsky writes Crime and Punishment", sub: "1866",               cat: literature }
+
+  # ── music (orange) ─────────────────────────────────────────────────────
+  - { age_years: 20, title: "Chance releases Acid Rap",       sub: "April 30, 2013",              cat: music }
+  - { age_years: 35, title: "Mozart dies",                    sub: "1791, Vienna",                cat: music }
+
+  # ── science / math (cyan) ──────────────────────────────────────────────
+  - { age_years: 24, title: "Turing publishes On Computable Numbers", sub: "1936",                cat: science }
+  - { age_years: 26, title: "Einstein publishes special relativity", sub: "1905",                 cat: science }
+  - { age_years: 23, title: "Newton's annus mirabilis",       sub: "1666, plague year",           cat: science }
+  - { age_years: 31, title: "Curie discovers radium",         sub: "1898",                        cat: science }
+  - { age_years: 25, title: "Ramanujan writes Hardy",         sub: "1913",                        cat: science }
+  - { age_years: 20, title: "Galois killed in a duel",        sub: "1832",                        cat: science }
+
+  # ── philosophy / religion (yellow) ─────────────────────────────────────
+  - { age_years: 33, title: "Jesus dies",                     sub: "",                cat: philosophy }
+  - { age_years: 49, title: "Aurelius writes the Meditations", sub: "c. 170 CE",                  cat: philosophy }
+
+  # ── AI / tech (red) — absolute dates, scale into the visitor's life ────
+  - { date: "2022-11-30", title: "ChatGPT released",          sub: "",          cat: ai }
+  - { date: "2028-06-01", title: "Automated Coder",           sub: "AI Futures Model, modal", cat: ai, is_estimate: true }
+  - { date: "2029-05-01", title: "ASI",                       sub: "AI Futures Model, modal", cat: ai, is_estimate: true }
+
+  # ── personal (green) — Andy's own milestones ───────────────────────────
+  - { date: "2025-09-01", title: "Started PhD at NYU",        cat: personal }

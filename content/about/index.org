@@ -1,0 +1,10 @@
+#+title: About Me
+#+description: Andy Han — PhD student at NYU.
+
+Hi! I’m a first-year PhD student in computer science at NYU, advised by [[https://izmailovpavel.github.io/index.html][Pavel Izmailov]] and [[https://ctsilva.github.io][Claudio Silva]]. I spend my time thinking about AI: welfare, visualization, and safety. In the spring of 2026, I was a [[https://futureimpact.group/fellowship][FIG Fellow]] working with [[https://eleosai.org/][Eleos AI]]. I'm currently an [[https://alignment.anthropic.com/2025/anthropic-fellows-program-2026/][Anthropic Fellow]].
+
+I was born in Korea, then spent seventeen years of wonderful bildung in Cincinnati, Ohio. After that, I studied philosophy and computer science at Pomona College, and then briefly side quested in industry, and now I’m here, in New York City, the greatest city in the world! (Though to (at least) the end of July I'll be in Berkeley.)
+
+[[https://www.linkedin.com/in/andy-mingyu-han/][LinkedIn]] is my only social media... 🗿
+
+If you wanna yap, email me at [first].[last]@nyu.edu!

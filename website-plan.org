@@ -1,0 +1,269 @@
+#+title: Website Plan
+
+This repo will contain my personal website. My name is Andy Han; I’m a PhD student at NYU. I’m gonna make a fun and beautiful website.
+
+* Design and content
+The primary view on the website will be the Table of Contents page. The Table of Contents (ToC) will be four (for now; should be extensible) “blocks”, arranged in a two-by-two grid. They will be rectangular, not rounded. They will be aligned to the left, with some margin. They will look something like this:
+
+#+begin_src
+----------------------------------------------------------------------------
+|                                 ANDY HAN                                 |
+|                                                                          |
+|  --------------          --------------                                  |
+|  | ABOUT ME   |          | BLOG       |                                  |
+|  |            |          |            |                                  |
+|  |            |          |            |                                  |
+|  |            |          |            |                                  |
+|  --------------          --------------                                  |
+|                                                                          |
+|                                                                          |
+|  --------------          --------------                                  |
+|  | ROLLS      |          | POTD       |                                  |
+|  |            |          |            |                                  |
+|  |            |          |            |                                  |
+|  |            |          |            |                                  |
+|  --------------          --------------                                  |
+|                                                                          |
+|                                                                          |
+----------------------------------------------------------------------------
+#+end_src
+
+When the viewer clicks on a block, the content of that block appears to the right of the pane, and the other blocks form a column on the left, like so:
+
+#+begin_src
+----------------------------------------------------------------------------
+|                                 ANDY HAN                                 |
+|                                                                          |
+|  --------------              ---------------------------------------     |
+|  | ABOUT ME   |              |  BLOG                               |     |
+|  |            |              |                                     |     |
+|  |            |              |                                     |     |
+|  |            |              |                                     |     |
+|  --------------              |                                     |     |
+|                              |                                     |     |
+|  --------------              |                                     |     |
+|  | BLOG       |              |                                     |     |
+|  |            |              |                                     |     |
+|  |            |              |                                     |     |
+|  |            |              |                                     |     |
+|  --------------              |                                     |     |
+|                              |                                     |     |
+|                              |                                     |     |
+|  --------------              |                                     |     |
+|  | ROLLS      |              ---------------------------------------     |
+|  |            |                                                          |
+----------------------------------------------------------------------------
+#+end_src
+
+In this example, the user has clicked on “BLOG”, and therefore the “BLOG” main content shows up on the right side. The transition will be a subtle, quick eased layout shift. Because the user has clicked on “BLOG”, now, the “BLOG” block has a different border color; the user can click on the “BLOG” block again in order to get back to the initial state.
+
+
+** Design guidelines and details
+The design language of this website draws inspiration from brutalist HTML aesthetics from the aughts; it is also inspired by the terminal. At the same time, it will have an extremely careful and beautiful, though minimalistic, design, particularly in the typesetting. It should feel very humanist, but also very technical. There should be small elements of skeuomorphism mixed into the minimalism.
+
+In all the design of the website, it must be extremely beautiful and have extremely good taste.
+
+Therefore the ToC will all be in something like monospace. We will start by setting it in Operator Pro (the variable-pitch one, since it feels like monospace but isn’t quite). Operator Pro is available on the system; we should bundle it with the application. The main page — the “outer layer” — should feel like a command-line application, but a modern one, like Zellij (the tmux-like app). Each block will contain, besides the title, a little piece of ASCII art. For the “About Me” one, it’s going to be a picture of me, converted into ASCII art. (It might need to be small font for this: because we’re in HTML, we don’t have the limitation that everything has to be the same font size for the spacing to work, although it should /feel/ like a terminal application.)
+
+However, the content within the expanded pages (on the right, when the user clicks on a block) should be highly designed, and not feel like a terminal application. It should feel like a relatively normal web page. We will start by setting it in Cardo (which is also available on the system, and should also be bundled).
+
+There will be minimal animation. However, there are microinteractions: when the user hovers over a block, its border should turn a different color.
+
+The background is a warm beige. The colors throughout are muted and pastel, but any time there /is/ color — for example, on the borders of the blocks — the presence of the color should be bold; we do not apologize for color. Therefore the borders of the blocks should be pretty thick. We take inspiration from the Monokai Pro (Filter Ristretto) color theme I’m using in iTerm, though the background is lighter.
+
+For the content pages, they have an element of skeumorphism in that the background — which will be a lighter color than the background of the whole app, that warm beige — will be textured like watercolor paper. There is a subtle shadow on the content pane, to give it a sense of depth, as if the page is a physical sheet of watercolor paper laid on top of the terminal surface.
+
+The website must be responsive to mobile layouts as well as on desktop. On mobile, we will always be in the single-column layout for the blocks; users will scroll to get to other blocks, and when they click on a block, its content will appear full-screen, not off to the side. The website must work /as well/ on mobile as on desktop, and be as beautiful; this is a high priority.
+
+After my name at the top, there will be a blinking cursor, as if the terminal is awaiting input. The page has a fake window-chrome; not a full macOS title bar, but something gestural, like three small colored dots in the top left corner. Enough to trigger recognition without being literal.
+
+** Content details
+
+For v0 of the app, don’t worry about the content. I will fill it in later. Place placeholders for the content of the pages and for the content of the blocks. However I do know what the blocks will be — they will be “ABOUT ME”, “BLOG”, “ROLLS”, and “POTD”. Also don’t worry about the ASCII art for now. You can put whatever you want as a placeholder so I can see what it will look like.
+
+* Technical guidelines
+
+This website will be deployed on GitHub Pages. I want the technical stack to be fairly minimal, in order to make the page load time as low as possible.
+
+For URL routing, let’s do hash routing.
+
+For bundling the fonts, we should understand which font sizes and styles we need and only bundle those, so that the payload is small. Probably in woff2.
+
+* Architecture Overview
+
+The website has two layers:
+
+1. *Shell*: The outer terminal-style UI (grid layout, sidebar, transitions,
+   navigation). This is hand-crafted HTML/CSS/JS. It lives in =src/= and is
+   copied directly to the build output. It does not go through any generation
+   step.
+
+2. *Content*: The material that appears inside the content pane when a user
+   clicks a block. This is authored in simple formats (org-mode files, YAML
+   data files) and processed at build time into artifacts the shell can load.
+
+The shell and content are cleanly separated. The shell's JS knows how to
+request and render content, but the content knows nothing about the shell.
+
+* Content Directory Structure
+
+#+begin_src
+content/
+├── about/
+│   └── index.org            # prose content, rendered to HTML fragment
+├── rolls/
+│   └── rolls.yaml           # structured data: lists of curated items
+├── potd/
+│   └── potd.yaml            # structured data: poem entries by date
+│                             # (format TBD; may hold full text, references,
+│                             # or a mix — build system doesn't care)
+└── blog/
+    └── blog.yaml             # minimal config, e.g. Substack URL
+                              # (blog content is fetched at runtime from
+                              # Substack, not at build time)
+#+end_src
+
+This structure is a starting point. The build system should not hardcode
+these four sections; it should be trivially extensible to a fifth section
+by adding a new directory.
+
+* Build System
+
+** What it does
+
+A single build script (=build.sh= or =build.py=, implementer's choice)
+that:
+
+1. Copies the shell (=src/=) into the output directory (=dist/=).
+2. Walks =content/=. For each subdirectory:
+   - =.org= files → converted to HTML fragments via =pandoc=. Output as
+     =dist/content/<section>/<filename>.html=.
+   - =.yaml= / =.json= files → copied (or lightly validated) to
+     =dist/content/<section>/<filename>.json= (YAML converted to JSON for
+     browser consumption).
+   - Other assets (images, etc.) → copied as-is.
+3. Generates a manifest file =dist/content/manifest.json= listing all
+   available sections and their content files, so the shell can discover
+   content without hardcoding paths.
+
+** What it does NOT do
+
+- It does not template the shell HTML.
+- It does not generate navigation, indexes, or listing pages.
+- It does not fetch external content (e.g. Substack). That happens at
+  runtime in the browser.
+
+** Pandoc invocation
+
+For org→HTML conversion, pandoc should produce *fragments*, not full
+documents. That means:
+
+#+begin_src bash
+pandoc --from=org --to=html5 --no-highlight --section-divs \
+       -o output.html input.org
+#+end_src
+
+No =--standalone= flag. The output should be a bare =<div>= / =<section>=
+tree with no =<html>=, =<head>=, or =<body>= wrappers. The shell will
+inject this fragment into the content pane.
+
+Frontmatter in org files (e.g. =#+title:=, =#+date:=, =#+description:=)
+should be extracted and included in the manifest or as a companion JSON
+file alongside the HTML fragment, so the shell can use metadata (e.g. for
+display titles) without parsing the HTML.
+
+** Manifest format
+
+=dist/content/manifest.json= should look something like:
+
+#+begin_src json
+{
+  "sections": {
+    "about": {
+      "type": "prose",
+      "files": [
+        {
+          "path": "content/about/index.html",
+          "metadata": { "title": "About Me" }
+        }
+      ]
+    },
+    "rolls": {
+      "type": "data",
+      "files": [
+        { "path": "content/rolls/rolls.json" }
+      ]
+    },
+    "potd": {
+      "type": "data",
+      "files": [
+        { "path": "content/potd/potd.json" }
+      ]
+    },
+    "blog": {
+      "type": "data",
+      "files": [
+        { "path": "content/blog/blog.json" }
+      ]
+    }
+  }
+}
+#+end_src
+
+The =type= field tells the shell how to render: ="prose"= means load an
+HTML fragment and inject it directly; ="data"= means load JSON and render
+it with section-specific logic in the shell's JS.
+
+* Shell Content Loading
+
+The shell JS should implement a simple content loader:
+
+1. On startup, fetch =content/manifest.json=.
+2. When a user clicks a block, look up the corresponding section in the
+   manifest.
+3. Fetch the appropriate file(s) and render:
+   - For =prose= sections: fetch the HTML fragment and inject into the
+     content pane via =innerHTML=.
+   - For =data= sections: fetch the JSON and pass it to a section-specific
+     renderer function.
+   - For =blog= specifically: the renderer fetches from the Substack RSS
+     feed / API at runtime rather than loading a local file. The
+     =blog.json= config file provides the Substack URL and any display
+     preferences.
+
+Each section's renderer is a JS function. Adding a new section means:
+(a) adding a directory to =content/=, (b) writing a small renderer
+function in the shell JS, and (c) adding a block to the grid.
+
+* GitHub Actions
+
+A GitHub Action runs on push to =main=:
+
+1. Installs =pandoc= (and =yq= or equivalent if we need YAML→JSON).
+2. Runs the build script.
+3. Deploys =dist/= to GitHub Pages (via the =peaceiris/actions-gh-pages=
+   action or similar, publishing to the =gh-pages= branch).
+
+* Authoring Workflow
+
+To add a new POTD entry: edit =content/potd/potd.yaml=, push to main.
+To update the About page: edit =content/about/index.org=, push to main.
+To add a new Rolls entry: edit =content/rolls/rolls.yaml=, push to main.
+Blog content is managed on Substack; no local authoring needed.
+
+No local build step is required for content authors (though running the
+build locally for preview should be trivially easy: just =./build.sh= and
+open =dist/index.html=).
+
+* Open Questions (To Be Resolved Later)
+
+- POTD data schema: what fields does each poem entry have? (title, author,
+  text, source URL, date, etc.) Does not affect the build system.
+- Rolls data schema: what categories exist, what fields per item? Does not
+  affect the build system.
+- Blog integration: RSS vs. Substack API vs. scraping. Does not affect the
+  build system (this is runtime logic in the shell).
+- Whether any content sections will eventually need multiple org files
+  (e.g. if Rolls grows complex enough to warrant one file per category).
+  The build system already handles this — it processes all files in each
+  subdirectory.

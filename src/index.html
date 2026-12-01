@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Andy Han</title>
+  <meta name="description" content="Andy Han — PhD student at NYU.">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/shell.css">
+  <link rel="stylesheet" href="css/content.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="window-chrome">
+    <span class="dot dot--close"></span>
+    <span class="dot dot--minimize"></span>
+    <span class="dot dot--maximize"></span>
+  </div>
+
+  <div class="shell" id="shell">
+    <header class="shell__header">
+      <h1 class="shell__title">ANDY HAN<span class="cursor" aria-hidden="true"></span></h1>
+    </header>
+
+    <div class="shell__body">
+      <nav class="shell__grid" id="grid">
+        <a class="block block--about" href="#about" data-section="about">
+          <h2 class="block__title">ABOUT ME</h2>
+        </a>
+
+        <a class="block block--research" href="#research" data-section="research">
+          <h2 class="block__title">RESEARCH</h2>
+        </a>
+
+        <a class="block block--blog" href="#blog" data-section="blog">
+          <h2 class="block__title">BLOG</h2>
+        </a>
+
+        <a class="block block--lifecal" href="#lifecal" data-section="lifecal">
+          <h2 class="block__title">LIFE CALENDAR</h2>
+        </a>
+
+        <a class="block block--potd" href="#potd" data-section="potd">
+          <h2 class="block__title">POTD</h2>
+        </a>
+      </nav>
+
+      <main class="content-pane" id="content-pane">
+        <div class="content-pane__inner" id="content-inner"></div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+
+  <!-- Dev-only live reload. The /__livereload endpoint exists only when the
+       site is served by dev.py; in production (GitHub Pages) the connection
+       fails once and closes, so this is a harmless no-op. -->
+  <script>
+    (function () {
+      try {
+        const es = new EventSource('/__livereload');
+        es.addEventListener('message', (e) => {
+          if (e.data === 'reload') location.reload();
+        });
+        es.addEventListener('error', () => es.close());
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>

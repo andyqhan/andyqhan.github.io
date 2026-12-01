@@ -1,0 +1,21 @@
+# Research — one entry per paper / project.
+# Fields: title (required), authors, venue, venue_url, year, url, description, featured
+# Set `featured: true` for work you want to highlight (tinted card + label).
+# Edit/replace these placeholders with your real work, then re-run build.py.
+publications:
+  - title: "How's it going? Reinforcement learning in language models recruits a functional welfare axis"
+    featured: true
+    authors: "Andy Q Han, David J. Chalmers, Pavel Izmailov"
+    venue: ""
+    venue_url: ""
+    year: 2026
+    url: "https://functionalwelfare.com"
+    description: "In which we RL models to show them fear in a rolodex"
+
+  - title: "On-Policy Consistency Training Improves LLM Safety with Minimal Capability Degradation"
+    authors: "Andy Q Han*, Kristina Fujimoto*, Avidan Shah*, Kiet Nguyen, Kai Xu, Chen Yueh-Han, Ilia Sucholutsky, Rico Angell"
+    venue: ""
+    venue_url: ""
+    year: 2026
+    url: "https://arxiv.org/abs/2605.21834"
+    description: "In which we make models safer with on-policy consistency training"

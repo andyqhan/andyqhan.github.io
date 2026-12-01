@@ -1,0 +1,274 @@
+categories:
+  - name: artists
+    items:
+      - title: "Erik Satie"
+        link: "https://en.wikipedia.org/wiki/Erik_Satie"
+      - title: "Auguste Rodin"
+        link: "https://en.wikipedia.org/wiki/Auguste_Rodin"
+      - title: "Rembrandt"
+        link: "https://en.wikipedia.org/wiki/Rembrandt"
+      - title: "21 Savage"
+        link: "https://en.wikipedia.org/wiki/21_Savage"
+      - title: "Leonard Cohen"
+        link: "https://en.wikipedia.org/wiki/Leonard_Cohen"
+
+  - name: poets
+    items:
+      - title: "Emily Dickinson"
+      - title: "John Donne"
+      - title: "Elizabeth Barrett Browning"
+      - title: "Guillaume Apollinaire"
+      - title: "T.S. Eliot"
+      - title: "W.H. Auden"
+      - title: "Alexander Pushkin"
+
+  - name: programs
+    items:
+      - title: "Doom Emacs"
+        link: "https://github.com/doomemacs/doomemacs"
+      - title: "yabai"
+        link: "https://github.com/asmvik/yabai"
+      - title: "Claude Code"
+        link: "https://www.anthropic.com/product/claude-code"
+
+  - name: websites
+    items:
+      - title: "Wikipedia"
+        link: "https://en.wikipedia.org/wiki/Wikipedia"
+      - title: "Etymonline"
+        link: "https://etymonline.com"
+
+  - name: time of day
+    singular: true
+    items:
+      - title: "morning"
+
+  - name: kind of light
+    items:
+      - title: "blue, in the morning"
+      - title: "orange, after rain"
+
+  - name: smells
+    items:
+      - title: "dew"
+      - title: "Sharpie"
+      - title: "nail polish"
+      - title: "spring"
+      - title: "white musk"
+      - title: "Amouage Lyric Man"
+        link: "https://www.fragrantica.com/perfume/Amouage/Lyric-Man-4622.html"
+      - title: "Juliette Has a Gun Musc Invisible"
+        link: "https://us.juliettehasagun.com/products/musc-invisible-1"
+      - title: "Bath & Body Works Sea Salt Cliffs"
+        link: "https://www.bathandbodyworks.com/p/sea-salt-cliffs-gentle-and-clean-foaming-hand-soap-028028926"
+      - title: "Diptyque Tam Dao"
+        link: "https://www.diptyqueparis.com/en_us/p/tam-dao-eau-de-parfum-75ml-1.html"
+
+  - name: sounds
+    items:
+      - title: "distant in the morning"
+      - title: "silence"
+
+  - name: books
+    items:
+      - title: "Ulysses"
+      - title: "Getting Things Done"
+      - title: "Paradise Lost"
+      - title: "the Oxford English Dictionary"
+      - title: "Calvin and Hobbes"
+      - title: "Spoon River Anthology"
+      - title: "Superintelligence"
+      - title: "The Prayers of Kierkegaard"
+      - title: "The Meditations of Marcus Aurelius"
+      - title: "The Confessions of Augustine"
+      - title: "The Story of your Life and Others"
+      - title: "Winesburg, Ohio"
+
+  - name: magazines
+    items:
+      - title: "The New Yorker"
+      - title: "The Paris Review"
+      - title: "Uniqlo LifeWear"
+
+  - name: liquids
+    items:
+      - title: "Fiji water"
+      - title: "Kirkland Signature water"
+      - title: "not yet cold coffee"
+      - title: "Wild Turkey 101"
+      - title: "mercury"
+      - title: "Platinum Blue-Black"
+        link: "https://www.gouletpens.com/products/platinum-blue-black-60ml-bottled-ink?srsltid=AfmBOorIi8QUilO96oDoc321S1aBoCJXe_yG18omLPtjZW1f7RkarIWK"
+
+  - name: brands
+    items:
+      - title: "Auralee"
+        link: "https://auralee.jp"
+      - title: "Hermès"
+        link: "https://hermes.com"
+      - title: "A.P.C."
+        link: "https://apc-us.com"
+
+  - name: albums
+    items:
+      - title: "DAMN"
+      - title: "Various Positions"
+      - title: "Culture"
+      - title: "Better Oblivion Community Center"
+      - title: "The Holy Sonnets of John Donne (song cycle)"
+      - title: "MOONCHILD"
+      - title: "Rough and Rowdy Ways"
+      - title: "An Overview on Phenomenal Nature"
+      - title: "Without Warning"
+      - title: "You Want It Darker"
+      - title: "Rubber Soul"
+      - title: "WHAT WE DREW 우리가 그려왔던"
+
+  - name: movies
+    items:
+      - title: "Les Enfants du Paradis"
+      - title: "Amélie"
+      - title: "Arrival"
+      - title: "Won't You Be My Neighbor?"
+
+  - name: wallet
+    singular: true
+    items:
+      - title: "Magpul DAKA Essential Wallet"
+        link: "https://magpul.com/daka-essential-wallet.html?mp_global_color=118"
+
+  - name: typewriter
+    singular: true
+    items:
+      - title: "Smith-Corona Coronet Electric 12"
+        link: "https://typewriterdatabase.com/Smith+Corona.Coronet+Electric+12.86.bmys"
+
+  - name: pens
+    items:
+      - title: "Moonman M2"
+        link: "https://www.gentlemanstationer.com/blog/2018/3/27/pen-review-the-moonman-m2"
+      - title: "Parker 51"
+        link: "https://en.wikipedia.org/wiki/Parker_51"
+
+  - name: Villeroy & Boch collection
+    items:
+      - title: "NewMoon"
+        link: "https://www.villeroy-boch.com/b/newmoon/"
+      - title: "Design Naif"
+        link: "https://www.villeroy-boch.com/b/design-naif/"
+
+  - name: blankets
+    singular: true
+    items:
+      - title: "Korean ones"
+
+  - name: subway line
+    singular: true
+    items:
+      - title: "A/C"
+        link: "https://en.wikipedia.org/wiki/A_(New_York_City_Subway_service)"
+
+  - name: e-readers
+    items:
+      - title: "Xteink X3"
+        link: "https://www.xteink.com/products/xteink-x3?srsltid=AfmBOorz4s4JXKrNqGkUjWAWxVhF7rjwp738lvinRpECxDq0gV0RsAFX"
+      - title: "Kobo Forma"
+        link: "https://us.kobobooks.com/products/kobo-forma?srsltid=AfmBOopaYwVWx9hFN5P6gOltvMm5vLc1sNTK8tB7Z7Drl9KSvqOk3Tql"
+
+  - name: machines
+    items:
+      - title: "Omega Dynamic III"
+        link: "https://www.omegawatches.com/en-us/watch-omega-dynamic-iii-5203"
+      - title: "Curiosity"
+        link: "https://en.wikipedia.org/wiki/Curiosity_(rover)"
+      - title: "Magic Mouse 2"
+        link: "https://botvivant.substack.com/p/ode-to-the-magic-mouse"
+
+  - name: snacks
+    items:
+      - title: "cashews"
+      - title: "Lindt 95%"
+      - title: "Kabaya Tough Gummy"
+      - title: "kettle corn Popcorners"
+      - title: "Jeni’s Darkest Chocolate"
+        link: "https://jenis.com/products/darkest-chocolate#hang_open"
+      - title: "Angie's Boom Chicka Pop (kettle corn)"
+        link: "https://www.boomchickapop.com/"
+      - title: "몽쉘 (cacao)"
+        link: "https://namu.wiki/w/%EB%AA%BD%EC%89%98"
+
+  - name: flower
+    singular: true
+    items:
+      - title: "orchid"
+
+  - name: sights
+    items:
+      - title: "total solar eclipses"
+      - title: "glittering asphalt"
+      - title: "rainbows"
+      - title: "rain in sunlight"
+      - title: "from a plane"
+
+  - name: towns
+    items:
+      - title: "Pasadena"
+      - title: "West Village"
+      - title: "Princeton"
+
+  - name: papers
+    items:
+      - title: "Ilford Pearl"
+      - title: "Tomoe River"
+      - title: "Mnemosyne"
+
+  - name: kimchi
+    singular: true
+    items:
+      - title: "extremely ripe"
+
+  - name: vegetables
+    items:
+      - title: "potato"
+      - title: "garlic"
+      - title: "onion"
+      - title: "ginger"
+
+  - name: pepper flakes
+    items:
+      - title: "Flatiron"
+        link: "https://www.flatironpepper.com"
+
+  - name: tv shows
+    items:
+      - title: "Bluey"
+      - title: "The Office"
+      - title: "Lupin"
+      - title: "Killing Eve"
+      - title: "Parks & Rec"
+      - title: "30 Rock"
+
+  - name: stock
+    singular: true
+    items:
+      - title: "TQQQ"
+
+  - name: keyboard layout
+    singular: true
+    items:
+      - title: "Colemak"
+
+  - name: Bible verses
+    items:
+      - title: "Ecclesiastes 3:9–13"
+        link: "https://www.esv.org/Ecclesiastes+3+9/"
+      - title: "Proverbs 9:17"
+        link: "https://www.esv.org/Proverbs+9+17/"
+      - title: "Proverbs 13:12"
+        link: "https://www.esv.org/Proverbs+13+12/"
+      - title: "Proverbs 12:10"
+        link: "https://www.esv.org/Proverbs+12+10/"
+      - title: "Job 23:15"
+        link: "https://www.esv.org/Job+23+15/"
+      - title: "Psalm 57:8"
+        link: "https://www.esv.org/Psalm+57+8/"
