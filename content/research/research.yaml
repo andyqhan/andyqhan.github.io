@@ -7,7 +7,7 @@ publications:
     featured: true
     authors: "Andy Q Han, David J. Chalmers, Pavel Izmailov"
     venue: "ICLR"
-    venue_url: ""
+    venue_url: "https://openreview.net/forum?id=yj2oa4KT0f"
     year: 2027
     url: "https://functionalwelfare.com"
     description: "In which we RL models to show them fear in a rolodex"
