@@ -23,6 +23,8 @@ const SPIN_ITEMS = 26;   // rows that scroll past during a spin
 const SPIN_MS = 2400;
 const EASE = 'cubic-bezier(.16, .68, .26, 1)';
 
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
 let items = [];          // base set, fetched once
 let order = [];          // shuffled permutation, regenerated per initSlot
 let orderCursor = 0;
@@ -188,7 +190,8 @@ function spin() {
   // link's hover-color transition inside the reel would end the spin early.
   const anim = reel.animate(
     [{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }],
-    { duration: SPIN_MS, easing: EASE }
+    // With reduced motion, jump straight to the result.
+    { duration: reducedMotion.matches ? 0 : SPIN_MS, easing: EASE }
   );
   spinning = { anim, target };
   anim.onfinish = () => {

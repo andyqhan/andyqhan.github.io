@@ -338,3 +338,14 @@ body {
     0 6px 10px rgba(44, 37, 37, 0.18),
     0 18px 28px -8px rgba(44, 37, 37, 0.28);
 }
+
+/* === Reduced motion === */
+
+/* For visitors whose system asks for less motion: no blinking, no transitions.
+   The favorites spinner checks the same setting in slot-machine.js. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
