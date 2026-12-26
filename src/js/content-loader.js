@@ -29,6 +29,8 @@ async function fetchOk(path) {
 }
 
 export async function loadSection(sectionId, container) {
+  // A tile clicked before the manifest arrives: main.js routes again once it has.
+  if (!manifest) return;
   const thisLoad = ++latestLoad;
   const section = manifest.sections[sectionId];
   if (!section) {
