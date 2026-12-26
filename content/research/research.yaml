@@ -14,8 +14,8 @@ publications:
 
   - title: "On-Policy Consistency Training Improves LLM Safety with Minimal Capability Degradation"
     authors: "Andy Q Han*, Kristina Fujimoto*, Avidan Shah*, Kiet Nguyen, Kai Xu, Chen Yueh-Han, Ilia Sucholutsky, Rico Angell"
-    venue: ""
-    venue_url: ""
+    venue: "NeurIPS"
+    venue_url: "https://openreview.net/forum?id=u3h9PXcNHZ"
     year: 2026
     url: "https://arxiv.org/abs/2605.21834"
     description: "In which we make models safer with on-policy consistency training"
