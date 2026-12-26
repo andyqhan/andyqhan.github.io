@@ -53,6 +53,12 @@
     </div>
   </div>
 
+  <!-- Plain-HTML copy of every section, for readers that don't run JS (AI
+       fetch tools, simple crawlers). build.py fills it in; shell.css hides it. -->
+  <article class="static-content">
+<!-- build:static-content -->
+  </article>
+
   <script type="module" src="js/main.js"></script>
 
   <!-- Dev-only live reload. The /__livereload endpoint exists only when the

@@ -28,7 +28,9 @@ Live reload works via a tiny `EventSource('/__livereload')` snippet in
 `index.html`; that endpoint only exists under `dev.py`, so it's a harmless
 no-op in production (GitHub Pages).
 
-The build script cleans `dist/`, copies `src/` into `dist/`, converts content (org→HTML via pandoc, YAML→JSON), and writes `dist/content/manifest.json`.
+The build script cleans `dist/`, copies `src/` into `dist/`, converts content (org→HTML via pandoc, YAML→JSON), writes `dist/content/manifest.json`, and bakes a plain-HTML copy of every section into `dist/index.html`.
+
+That static copy (`STATIC_SECTIONS` in `build.py`, hidden by `.static-content` in `shell.css`) exists so AI fetch tools and crawlers that don't run JS can read the site. It is generated from the same content files, but the markup is separate from `renderers.js`: if a content file gains a new field, update both.
 
 **Font subsetting** (only needed if source fonts change):
 ```bash
@@ -60,7 +62,8 @@ Two-layer design with clean separation:
 ### Adding a new section:
 1. Add a directory under `content/` with org or YAML files
 2. Add a renderer function in `renderers.js` and register it in the `renderers` map
-3. Add a `<a class="block">` to `index.html`
+3. Add a static renderer to `STATIC_SECTIONS` in `build.py` (the build fails without one)
+4. Add a `<a class="block">` to `index.html`
 
 ## Design Language
 

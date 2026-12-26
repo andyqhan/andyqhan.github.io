@@ -23,6 +23,15 @@
 .dot--minimize { background: var(--yellow); }
 .dot--maximize { background: var(--green); }
 
+/* === Static content === */
+
+/* No-JS copy of the site, baked into index.html by build.py. Hidden here
+   rather than with the `hidden` attribute or an inline style, because text
+   extractors tend to drop elements marked that way in the HTML itself. */
+.static-content {
+  display: none;
+}
+
 /* === Shell === */
 
 /* Pin the page to the viewport on desktop so the only thing that can

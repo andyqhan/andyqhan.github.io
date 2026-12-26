@@ -6,9 +6,9 @@ publications:
   - title: "How's it going? Reinforcement learning in language models recruits a functional welfare axis"
     featured: true
     authors: "Andy Q Han, David J. Chalmers, Pavel Izmailov"
-    venue: ""
+    venue: "ICLR"
     venue_url: ""
-    year: 2026
+    year: 2027
     url: "https://functionalwelfare.com"
     description: "In which we RL models to show them fear in a rolodex"
 
