@@ -227,14 +227,16 @@ def write_static_content(manifest):
         text = (DIST / "content" / rel).read_text(encoding="utf-8")
         return json.loads(text) if rel.endswith(".json") else text
 
+    index = DIST / "index.html"
+    page = index.read_text(encoding="utf-8")
+
+    # Only sections with a nav tile; an unlinked one stays out of the copy too.
     html = "\n".join(
         f"<section>\n<h2>{heading}</h2>\n{render(load)}\n</section>"
         for name, (heading, render) in STATIC_SECTIONS.items()
-        if name in manifest["sections"]
+        if name in manifest["sections"] and f'data-section="{name}"' in page
     )
 
-    index = DIST / "index.html"
-    page = index.read_text(encoding="utf-8")
     if page.count(STATIC_MARKER) != 1:
         raise SystemExit(f"Expected exactly one {STATIC_MARKER} in src/index.html")
     index.write_text(page.replace(STATIC_MARKER, html), encoding="utf-8")

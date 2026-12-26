@@ -30,7 +30,7 @@ no-op in production (GitHub Pages).
 
 The build script cleans `dist/`, copies `src/` into `dist/`, converts content (org→HTML via pandoc, YAML→JSON), writes `dist/content/manifest.json`, and bakes a plain-HTML copy of every section into `dist/index.html`.
 
-That static copy (`STATIC_SECTIONS` in `build.py`, hidden by `.static-content` in `shell.css`) exists so AI fetch tools and crawlers that don't run JS can read the site. It is generated from the same content files, but the markup is separate from `renderers.js`: if a content file gains a new field, update both.
+That static copy (`STATIC_SECTIONS` in `build.py`, hidden by `.static-content` in `shell.css`) exists so AI fetch tools and crawlers that don't run JS can read the site. It is generated from the same content files, but the markup is separate from `renderers.js`: if a content file gains a new field, update both. Sections without a nav tile in `index.html` are left out of it (currently `lifecal`, which is unlinked but still works at `#lifecal`).
 
 **Font subsetting** (only needed if source fonts change):
 ```bash
