@@ -4,6 +4,7 @@ import { initLifeCal } from './lifecal.js';
 
 let manifest = null;
 const fetchCache = new Map();  // caches raw fetched data
+let latestLoad = 0;            // bumped per loadSection / cancelLoad
 
 
 export async function init() {
@@ -16,7 +17,19 @@ export async function init() {
   }
 }
 
+// Drop whatever section is still loading (the visitor went back to the grid).
+export function cancelLoad() {
+  latestLoad++;
+}
+
+async function fetchOk(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+  return res;
+}
+
 export async function loadSection(sectionId, container) {
+  const thisLoad = ++latestLoad;
   const section = manifest.sections[sectionId];
   if (!section) {
     container.innerHTML = `<p>Section "${sectionId}" not found.</p>`;
@@ -28,13 +41,23 @@ export async function loadSection(sectionId, container) {
 
   if (!raw) {
     const file = section.files[0];
-    const res = await fetch(file.path);
-    if (section.type === 'prose') {
-      raw = { text: await res.text(), metadata: file.metadata };
-    } else {
-      raw = { data: await res.json() };
+    try {
+      const res = await fetchOk(file.path);
+      if (section.type === 'prose') {
+        raw = { text: await res.text(), metadata: file.metadata };
+      } else {
+        raw = { data: await res.json() };
+      }
+      fetchCache.set(sectionId, raw);
+    } catch (e) {
+      console.warn('Could not load section:', e);
     }
-    fetchCache.set(sectionId, raw);
+    // Another section was opened while this one was loading.
+    if (thisLoad !== latestLoad) return;
+    if (!raw) {
+      container.innerHTML = '<p>Couldn’t load this section. Try reloading the page?</p>';
+      return;
+    }
   }
 
   let html;
@@ -45,6 +68,10 @@ export async function loadSection(sectionId, container) {
   }
 
   container.innerHTML = html;
+  // Start at the top, not wherever the last section was scrolled to. The paper
+  // scrolls on desktop, the window on mobile.
+  container.scrollTop = 0;
+  window.scrollTo(0, 0);
 
   container.querySelectorAll('a[href^="http"]').forEach(a => {
     a.setAttribute('target', '_blank');

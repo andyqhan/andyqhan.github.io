@@ -51,7 +51,7 @@ Two-layer design with clean separation:
 - `layout.js` — toggles `shell--active` / `block--active` CSS classes
 - `content-loader.js` — fetches `manifest.json` on init, loads section content on demand (with cache); calls `initSlot` after the about section renders
 - `renderers.js` — per-section render functions (`renderAbout`, `renderBlog`, `renderPotd`); returns HTML strings
-- `slot-machine.js` — the favorites picker on the About page; reads `content/about/rolls.json`, animates an append-only reel into a uniformly-sampled item
+- `slot-machine.js` — the favorites picker on the About page; reads `content/about/rolls.json`, animates an append-only reel into an item drawn from a shuffled deck (no repeats until every item has come up)
 
 ### CSS layers (`src/css/`):
 - `tokens.css` — design tokens, font-face declarations, Ristretto-inspired color palette

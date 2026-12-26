@@ -43,7 +43,7 @@ categories:
     items:
       - title: "morning"
 
-  - name: kind of light
+  - name: kinds of light
     items:
       - title: "blue, in the morning"
       - title: "orange, after rain"
@@ -150,7 +150,7 @@ categories:
       - title: "Parker 51"
         link: "https://en.wikipedia.org/wiki/Parker_51"
 
-  - name: Villeroy & Boch collection
+  - name: Villeroy & Boch collections
     items:
       - title: "NewMoon"
         link: "https://www.villeroy-boch.com/b/newmoon/"
@@ -158,7 +158,8 @@ categories:
         link: "https://www.villeroy-boch.com/b/design-naif/"
 
   - name: blankets
-    singular: true
+    singular: true  # "My favorite", not "One of my favorite"
+    plural: true    # "are", not "is"
     items:
       - title: "Korean ones"
 

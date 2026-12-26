@@ -1,21 +1,22 @@
 /* Slot-machine "favorites" picker for the About page.
 
-   Each time the About section is rendered, initSlot generates a fresh random
-   permutation of the items in content/about/rolls.json. Scrolling rows are
-   fed from that permutation in order via a cursor, so the sequence the user
-   sees zoom past is stable for the lifetime of the page view. Navigating
-   away and back, or reloading, regenerates the permutation.
+   Two separate random sources:
 
-   The landing target of each spin is sampled uniformly from `items`, *not*
-   taken from the cursor. If we used the cursor for the target, every spin
-   would land at a fixed stride within `order`, which collapses to a tiny
-   cycle when items.length shares a factor with the stride (with 123 items
-   and a stride of 41, only 3 distinct positions ever come up).
+   - Rows that scroll past come from `order`, a shuffled copy of the items read
+     through a cursor, so neighbouring rows are never the same item.
+   - The row each spin lands on is drawn from `deck`, which works like a deck of
+     cards: every item comes up once before any repeats, and the same category
+     doesn't come up twice in a row. (Independent uniform picks are "more
+     random" but don't feel it: with ~120 items, a repeat within 14 spins is a
+     coin flip.) The deck outlives the About section being closed and reopened.
 
    The reel is append-only: each spin appends new rows to the existing reel
    and animates further down. Surrounding rows therefore stay continuous from
    one spin to the next instead of shuffling. After settling, the reel is
-   trimmed back to PAD rows above and below the centered target. */
+   trimmed back to PAD rows above and below the centered target.
+
+   Every row but the settled one is `inert`: the links in them would otherwise
+   be tab stops, and focusing one scrolls the reel out from under us. */
 
 const PAD = 14;          // rows above/below at rest (gradient depth)
 const SPIN_ITEMS = 26;   // rows that scroll past during a spin
@@ -25,12 +26,14 @@ const EASE = 'cubic-bezier(.16, .68, .26, 1)';
 let items = [];          // base set, fetched once
 let order = [];          // shuffled permutation, regenerated per initSlot
 let orderCursor = 0;
+let deck = [];           // items not yet landed on; refilled when empty
+let lastTarget = null;
 
-let viewport, reel, rerollBtn;
+let viewport, reel;
 let centeredRowEl = null;
-let isSpinning = false;
+let spinning = null;     // {anim, target} while a spin is in flight
+let session = 0;         // bumped per initSlot, so a stale one can bail out
 let cleanupFns = [];
-let pendingTransitionEnd = null;  // {target, handler} for the in-flight spin
 
 function escapeHtml(str) {
   return String(str)
@@ -50,16 +53,32 @@ function shuffled(arr) {
   return a;
 }
 
-function nextItem() {
-  const item = order[orderCursor % order.length];
-  orderCursor++;
+// Next filler row. Skips `avoid` (the spin's target) so the answer doesn't
+// also show up right next to itself.
+function nextItem(avoid) {
+  let item;
+  do {
+    item = order[orderCursor % order.length];
+    orderCursor++;
+  } while (item === avoid && order.length > 1);
   return item;
+}
+
+function drawTarget() {
+  if (deck.length === 0) deck = shuffled(items);
+  // First card from a different category than last time. If only the last
+  // category is left, at least don't repeat the exact item.
+  let i = deck.findIndex(item => item.category !== lastTarget?.category);
+  if (i < 0) i = deck.findIndex(item => item !== lastTarget);
+  lastTarget = deck.splice(Math.max(i, 0), 1)[0];
+  return lastTarget;
 }
 
 function sentenceHtml(item, withLink) {
   const cat = escapeHtml(item.category);
   const title = escapeHtml(item.title);
   const opener = item.singular ? 'My favorite' : 'One of my favorite';
+  const verb = item.plural ? 'are' : 'is';
   const titleHtml = withLink && item.link
     ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener" class="slot-link">${title}</a>`
     : `<span class="slot-title">${title}</span>`;
@@ -67,7 +86,7 @@ function sentenceHtml(item, withLink) {
     `<span class="slot-prefix">` +
       `<span class="slot-lead">${opener}</span> ` +
       `<span class="slot-category">${cat}</span> ` +
-      `<span class="slot-lead">is</span>` +
+      `<span class="slot-lead">${verb}</span>` +
     `</span>` +
     `<span class="slot-thing">${titleHtml}</span>`
   );
@@ -75,9 +94,9 @@ function sentenceHtml(item, withLink) {
 
 function rowHtml(item) {
   // Always render with the linked form so the red "link" styling shows up
-  // while the row scrolls past, not just after the spin lands. Click-ability
-  // is restricted to the centered row via the .is-centered class.
-  return `<div class="favorites-slot__row">${sentenceHtml(item, true)}</div>`;
+  // while the row scrolls past, not just after the spin lands. Rows are inert
+  // until they settle in the center (see settle).
+  return `<div class="favorites-slot__row" inert>${sentenceHtml(item, true)}</div>`;
 }
 
 function appendRows(itemList) {
@@ -89,21 +108,26 @@ function appendRows(itemList) {
   return Array.from(reel.children).slice(before);
 }
 
-function centerOnElement(rowEl, animate) {
-  if (!rowEl) return;
+// translateY that puts rowEl in the middle of the viewport.
+function centerOffset(rowEl) {
   // Subpixel-accurate offset of the row within the reel. Both rects include
   // the reel's current transform identically, so their top-difference is the
   // un-transformed row offset. This avoids the integer rounding that
   // accumulates when summing offsetHeight per row (Safari rounds offsetHeight
-  // hardest, which is why the old code's animation landed a few pixels off
-  // and then snapped back when trimToCentered re-measured).
+  // hardest).
   const reelRect = reel.getBoundingClientRect();
   const rowRect = rowEl.getBoundingClientRect();
   const viewportRect = viewport.getBoundingClientRect();
   const offsetWithinReel = rowRect.top - reelRect.top;
-  const ty = viewportRect.height / 2 - (offsetWithinReel + rowRect.height / 2);
-  reel.style.transition = animate ? `transform ${SPIN_MS}ms ${EASE}` : 'none';
-  reel.style.transform = `translateY(${ty}px)`;
+  return viewportRect.height / 2 - (offsetWithinReel + rowRect.height / 2);
+}
+
+function currentOffset() {
+  return new DOMMatrix(getComputedStyle(reel).transform).m42;
+}
+
+function recenter() {
+  if (centeredRowEl) reel.style.transform = `translateY(${centerOffset(centeredRowEl)}px)`;
 }
 
 function trimToCentered() {
@@ -114,69 +138,83 @@ function trimToCentered() {
   const removeEnd = Math.max(0, total - idx - 1 - PAD);
   for (let i = 0; i < removeStart; i++) reel.removeChild(reel.firstChild);
   for (let i = 0; i < removeEnd; i++) reel.removeChild(reel.lastChild);
-  centerOnElement(centeredRowEl, false);
+}
+
+function settle(rowEl) {
+  centeredRowEl = rowEl;
+  rowEl.classList.add('is-centered');
+  rowEl.inert = false;
+  trimToCentered();
+  recenter();
+}
+
+function unsettle() {
+  if (!centeredRowEl) return;
+  centeredRowEl.classList.remove('is-centered');
+  centeredRowEl.inert = true;
 }
 
 function spin() {
-  if (isSpinning || order.length === 0) return;
-  isSpinning = true;
+  if (order.length === 0) return;
 
-  // First spin: seed the reel so there's a "current center" to start from.
+  // First spin: seed the reel so there's something above the target.
   if (!centeredRowEl) {
     const seed = [];
     for (let i = 0; i <= PAD; i++) seed.push(nextItem());
-    const seedRows = appendRows(seed);
-    centeredRowEl = seedRows[PAD];
+    centeredRowEl = appendRows(seed)[PAD];
+    recenter();
   }
 
-  // Append the spin tail: scroll items + newTarget + trailing pad.
+  // Rerolling mid-spin carries on from wherever the reel is right now. The
+  // item it was heading for was never shown, so it goes back in the deck.
+  const from = currentOffset();
+  if (spinning) {
+    spinning.anim.cancel();
+    deck.splice(Math.floor(Math.random() * (deck.length + 1)), 0, spinning.target);
+  }
+  unsettle();
+
+  // Append the spin tail: scroll items + target + trailing pad.
+  const target = drawTarget();
   const tail = [];
-  for (let i = 0; i < SPIN_ITEMS; i++) tail.push(nextItem());
-  tail.push(items[Math.floor(Math.random() * items.length)]); // uniform target
-  for (let i = 0; i < PAD; i++) tail.push(nextItem());
-  const tailRows = appendRows(tail);
-  const newTargetEl = tailRows[SPIN_ITEMS];
+  for (let i = 0; i < SPIN_ITEMS; i++) tail.push(nextItem(target));
+  tail.push(target);
+  for (let i = 0; i < PAD; i++) tail.push(nextItem(target));
+  const targetEl = appendRows(tail)[SPIN_ITEMS];
 
-  // Promote to a compositor layer for the duration of the animation only —
-  // leaving will-change on permanently keeps a layer pinned in memory.
-  reel.style.willChange = 'transform';
-
-  void reel.offsetWidth;
-  centerOnElement(centeredRowEl, false); // snap to current visible center
-  void reel.offsetWidth;
-  centerOnElement(newTargetEl, true);    // animate to the new target
-
-  const onEnd = () => {
-    pendingTransitionEnd = null;
-    isSpinning = false;
-    if (centeredRowEl) centeredRowEl.classList.remove('is-centered');
-    centeredRowEl = newTargetEl;
-    centeredRowEl.classList.add('is-centered');
-    trimToCentered();
-    reel.style.willChange = '';
+  const to = centerOffset(targetEl);
+  reel.style.transform = `translateY(${to}px)`;
+  // An Animation rather than a CSS transition: `transitionend` bubbles, so a
+  // link's hover-color transition inside the reel would end the spin early.
+  const anim = reel.animate(
+    [{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }],
+    { duration: SPIN_MS, easing: EASE }
+  );
+  spinning = { anim, target };
+  anim.onfinish = () => {
+    spinning = null;
+    settle(targetEl);
   };
-  // Track the in-flight handler so initSlot can detach it if the user
-  // navigates away mid-spin (otherwise it would dangle on a detached reel).
-  // Only one spin is in flight at a time (guarded by isSpinning), so a single
-  // slot is enough — no per-spin accumulation in cleanupFns.
-  pendingTransitionEnd = { target: reel, handler: onEnd };
-  reel.addEventListener('transitionend', onEnd, { once: true });
 }
 
 export async function initSlot(container) {
   cleanupFns.forEach(fn => fn());
   cleanupFns = [];
-  if (pendingTransitionEnd) {
-    pendingTransitionEnd.target.removeEventListener('transitionend', pendingTransitionEnd.handler);
-    pendingTransitionEnd = null;
-  }
+  spinning?.anim.cancel();
+  spinning = null;
+  centeredRowEl = null;
+
+  // Everything below an `await` has to check this: the visitor may have left
+  // the section, or reopened it, in the meantime.
+  const mySession = ++session;
+  const isStale = () => mySession !== session || !root.isConnected;
 
   const root = container.querySelector('[data-slot-machine]');
   if (!root) return;
 
   viewport = root.querySelector('.favorites-slot__viewport');
   reel = root.querySelector('.favorites-slot__reel');
-  rerollBtn = root.querySelector('.favorites-slot__reroll');
+  const rerollBtn = root.querySelector('.favorites-slot__reroll');
 
   if (items.length === 0) {
     try {
@@ -186,6 +224,7 @@ export async function initSlot(container) {
         cat.items.map(item => ({
           category: cat.name,
           singular: cat.singular === true,
+          plural: cat.plural === true,
           title: item.title,
           link: item.link || null,
         }))
@@ -196,15 +235,11 @@ export async function initSlot(container) {
     }
   }
 
-  if (items.length === 0) return;
+  if (items.length === 0 || isStale()) return;
 
   // Fresh shuffle every time the About section is opened.
   order = shuffled(items);
   orderCursor = 0;
-
-  reel.innerHTML = '';
-  centeredRowEl = null;
-  isSpinning = false;
 
   // Force-load the specific Cardo variants the slot uses before measuring row
   // heights. Otherwise the italic/bold weights load mid-animation, every row
@@ -225,10 +260,15 @@ export async function initSlot(container) {
   // Yield two frames so the browser actually applies the loaded fonts to
   // layout before we measure row heights.
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  if (isStale()) return;
 
   spin();
+  rerollBtn.addEventListener('click', spin);
 
-  const onReroll = () => spin();
-  rerollBtn.addEventListener('click', onReroll);
-  cleanupFns.push(() => rerollBtn.removeEventListener('click', onReroll));
+  // Rows rewrap when the width changes (window resize, phone rotation), which
+  // moves the settled row. A spin in flight recenters itself when it settles.
+  const observer = new ResizeObserver(() => { if (!spinning) recenter(); });
+  observer.observe(viewport);
+  observer.observe(reel);
+  cleanupFns.push(() => observer.disconnect());
 }
